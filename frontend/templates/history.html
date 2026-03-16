@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>歷史心情紀錄</h2>
+
+    {% if not records %}
+        <p>目前還沒有任何紀錄，可以先去「記錄心情」寫一篇喔！</p>
+    {% else %}
+        <table border="1" cellpadding="6" cellspacing="0">
+            <tr>
+                <th>日期時間</th>
+                <th>心情</th>
+                <th>備註</th>
+                <th>建議</th>
+                <th>操作</th>
+            </tr>
+            {% for r in records %}
+            <tr>
+                <td>{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td>{{ r.mood }}</td>
+                <td>{{ r.note }}</td>
+                <td>{{ r.advice }}</td>
+                <td>
+                    <a href="{{ url_for('mood.edit_mood', record_id=r.id) }}">編輯</a>
+                    <form action="{{ url_for('mood.delete_mood', record_id=r.id) }}"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('確定要刪除這筆紀錄嗎？');">
+                        <button type="submit" class="btn">刪除</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

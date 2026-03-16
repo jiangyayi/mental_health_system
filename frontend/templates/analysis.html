@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in analysis-result" data-level="{{ level or '' }}">
+    <h2>今日情緒分析</h2>
+
+    <p><strong>您的心情：</strong>{{ mood }}</p>
+
+    {% if note %}
+        <p><strong>你的記錄：</strong>{{ note }}</p>
+    {% endif %}
+
+    <p class="advice">
+        💡 <strong>系統給你的建議：</strong>{{ advice }}
+    </p>
+
+    {% if tasks %}
+        <hr>
+        <h3>今天可以試試看的小任務</h3>
+        <ul>
+            {% for t in tasks %}
+                <li>{{ t }}</li>
+            {% endfor %}
+        </ul>
+        <p style="font-size: 14px; color: #777;">
+            不一定要全部做到，從裡面選一個你覺得「最不難」的開始就好。
+        </p>
+    {% endif %}
+
+    {% if trend_img %}
+        <hr>
+        <div class="trend">
+            <h3>最近心情強度趨勢</h3>
+            <img src="data:image/png;base64,{{ trend_img }}" alt="心情趨勢圖" style="max-width: 100%;">
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <h3>如果你現在覺得壓力有點大</h3>
+    <p>可以先讓身體放鬆一下，再回到生活裡：</p>
+    <a class="btn" href="{{ url_for('mood.breath') }}">做 1 分鐘呼吸練習</a>
+
+    {% if level == "重度" %}
+        <p style="margin-top: 12px; font-size: 13px; color: #b33;">
+            若這樣的感受已經影響到你的日常生活，  
+            建議可以考慮和學校諮商中心、信任的大人或專業心理師聊聊。  
+            這不是你的錯，也不是你一個人要撐住的事。
+        </p>
+    {% endif %}
+
+    <hr>
+
+    <h3>在結束之前，幫今天找到一點小小的光</h3>
+    <p style="font-size: 14px; color: #555;">
+        可以試著寫一件「今天還不錯的小事」或「想感謝的某個人 / 某件事」，只是給自己看的也可以：
+    </p>
+    <textarea id="gratitude-input" rows="3" placeholder="例如：今天有朋友主動關心我；下課的夕陽很好看；成功把作業交出去。"></textarea>
+    <button type="button" class="btn" style="margin-top: 8px;" onclick="saveGratitude()">記錄這一刻</button>
+    <p id="gratitude-msg" style="font-size: 13px; color: #666; margin-top: 6px;"></p>
+
+    <div id="gratitude-list" style="margin-top: 12px; display:none;">
+        <strong>你曾經寫下的幾個小小好事：</strong>
+        <ul id="gratitude-items" style="font-size: 14px; padding-left: 18px;"></ul>
+    </div>
+
+    <hr>
+
+    <div id="toolbox-panel" style="display:none; margin-top: 8px;">
+        <h3>來自「你的安定工具箱」</h3>
+        <p style="font-size: 14px; color:#555;">
+            這些是你之前為自己準備的方式，可以選一個試試：
+        </p>
+        <ul id="toolbox-items" style="font-size: 14px; padding-left: 18px;"></ul>
+        <p style="font-size: 13px; color:#777; margin-top:4px;">
+            （如果想調整，可以到上方「安定工具箱」頁面編輯。） 
+        </p>
+    </div>
+
+    <hr>
+
+    <p style="font-size: 13px; color:#777;">
+        你願意打開這個系統、寫下來，已經是在照顧自己。  
+        不需要一次做很多，慢慢來就好。
+    </p>
+
+    <a class="back-btn" href="{{ url_for('mood.add_mood') }}">再寫一次心情</a>
+</div>
+
+<script>
+function saveGratitude() {
+    const input = document.getElementById('gratitude-input');
+    const msg = document.getElementById('gratitude-msg');
+    const text = input.value.trim();
+    if (!text) {
+        msg.textContent = "可以先寫一點點再存喔。";
+        return;
+    }
+    const stored = JSON.parse(localStorage.getItem('gratitudes') || '[]');
+    stored.push({
+        date: new Date().toISOString(),
+        text: text
+    });
+    localStorage.setItem('gratitudes', JSON.stringify(stored));
+    msg.textContent = "已幫你把這一刻收進小小好事清單裡了。";
+    input.value = "";
+    renderGratitudes();
+}
+
+function renderGratitudes() {
+    const listWrap = document.getElementById('gratitude-list');
+    const ul = document.getElementById('gratitude-items');
+    const stored = JSON.parse(localStorage.getItem('gratitudes') || '[]');
+    if (!stored.length) {
+        listWrap.style.display = "none";
+        return;
+    }
+    listWrap.style.display = "block";
+    ul.innerHTML = "";
+    // 顯示最近三筆
+    const latest = stored.slice(-3).reverse();
+    latest.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item.text;
+        ul.appendChild(li);
+    });
+}
+
+function loadToolboxForLevel() {
+    const container = document.querySelector('.analysis-result');
+    if (!container) return;
+    const level = container.dataset.level || "";
+    if (!(level === "中度" || level === "重度")) return;
+
+    const raw = localStorage.getItem('toolbox');
+    if (!raw) return;
+    let data;
+    try {
+        data = JSON.parse(raw);
+    } catch (e) {
+        return;
+    }
+    const items = [];
+    if (data.relax) {
+        data.relax.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => {
+            items.push("讓自己放鬆的方式： " + t);
+        });
+    }
+    if (data.comfort) {
+        data.comfort.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => {
+            items.push("想聽到的話： " + t);
+        });
+    }
+    if (data.support) {
+        data.support.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => {
+            items.push("可以求助的對象 / 管道： " + t);
+        });
+    }
+    if (!items.length) return;
+
+    const panel = document.getElementById('toolbox-panel');
+    const ul = document.getElementById('toolbox-items');
+    panel.style.display = "block";
+    ul.innerHTML = "";
+    // 最多顯示 5 筆
+    items.slice(0, 5).forEach(t => {
+        const li = document.createElement('li');
+        li.textContent = t;
+        ul.appendChild(li);
+    });
+}
+
+/* ✅ 連續記錄天數 + 最佳紀錄 + 今天日期 */
+function updateDiaryProgress() {
+    const today = new Date().toISOString().slice(0, 10);  // yyyy-mm-dd
+    const last = localStorage.getItem('last_diary_date');
+
+    let streak = parseInt(localStorage.getItem('streak_count') || '0', 10);
+    let best = parseInt(localStorage.getItem('best_streak') || '0', 10);
+
+    if (!last) {
+        // 第一次寫
+        streak = 1;
+    } else if (last === today) {
+        // 今天已經寫過一次，就不要重複加天數，直接維持
+        streak = streak || 1;
+    } else {
+        const lastDate = new Date(last);
+        const todayDate = new Date(today);
+        const diffMs = todayDate - lastDate;
+        const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+        if (diffDays > 0.9 && diffDays < 1.1) {
+            // 昨天也有寫 → 連續 +1
+            streak = (streak || 0) + 1;
+        } else {
+            // 中間有斷掉 → 重新從 1 開始
+            streak = 1;
+        }
+    }
+
+    if (streak > best) {
+        best = streak;
+    }
+
+    localStorage.setItem('streak_count', String(streak));
+    localStorage.setItem('best_streak', String(best));
+    localStorage.setItem('last_diary_date', today);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    renderGratitudes();
+    loadToolboxForLevel();
+    updateDiaryProgress();   // ★ 每次完成分析 → 更新 streak 與今天日期
+});
+</script>
+{% endblock %}

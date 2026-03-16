@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in home-hero">
+    <div class="home-hero-left">
+        <h2 class="home-title">哈囉，歡迎回到你的心情日記本</h2>
+        <p class="home-subtitle">
+            這裡是只屬於你的空間。<br>
+            不管今天是開心、疲憊、還是複雜到不知道怎麼說，都可以先寫在這一頁。
+        </p>
+
+        <div class="home-actions">
+            <a class="btn" href="{{ url_for('mood.add_mood') }}">打開今天這一頁</a>
+            <p class="home-hint">
+                小提醒：不用寫很多，一兩句也可以。重點是「看見自己」。
+            </p>
+        </div>
+    </div>
+
+    <div class="home-hero-right">
+        <div class="diary-cover">
+            <div class="diary-spine"></div>
+            <div class="diary-band"></div>
+
+            <div class="diary-label">
+                <span class="diary-label-title">心情日記本</span>
+                <span class="diary-label-sub">Mood Journal</span>
+            </div>
+
+            <div class="diary-date">
+                今天：<span id="today-date"></span>
+            </div>
+
+            <div class="diary-quote">
+                <span id="home-quote"></span>
+            </div>
+
+            <div class="diary-page-tag">Today</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const quotes = [
+  "不一定要很厲害，才能開始照顧自己。",
+  "今天有來這裡看看自己，就已經很棒了。",
+  "情緒沒有對錯，願意面對就是一種勇氣。",
+  "就算只前進一點點，也是在往前走。",
+  "累的時候寫下來，不是示弱，是在幫自己穩住。"
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+  const dateSpan = document.getElementById("today-date");
+  const quoteSpan = document.getElementById("home-quote");
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth() + 1).padStart(2, "0");
+  const d = String(today.getDate()).padStart(2, "0");
+  if (dateSpan) {
+    dateSpan.textContent = `${y}/${m}/${d}`;
+  }
+  if (quoteSpan) {
+    const q = quotes[Math.floor(Math.random() * quotes.length)];
+    quoteSpan.textContent = q;
+  }
+});
+</script>
+{% endblock %}

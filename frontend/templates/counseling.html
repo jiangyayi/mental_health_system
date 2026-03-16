@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>真人輔導（諮商聯絡資訊）</h2>
+
+    <p style="font-size: 14px; color:#555; line-height:1.7;">
+        這個頁面整理了已配合的專業輔導人士，你可以依照自己的需要，
+        選擇想聯絡的對象，透過電話或訊息預約諮商。
+        <br>
+        <br>
+        <strong>提醒：</strong>這裡不是即時聊天室，也不會自動幫你發訊息，
+        需要由你主動打電話或發信聯絡老師。如果你現在有緊急的安全疑慮，
+        請立刻尋求學校老師、家人或撥打當地緊急求助專線。
+    </p>
+
+    <hr>
+
+    {% for c in counselors %}
+    <div style="border-radius: 12px; border: 1px solid #eee; padding: 14px 16px; margin-bottom: 16px; background:#fafbff;">
+        <h3 style="margin-top:0; margin-bottom:4px;">{{ c.name }}</h3>
+        <p style="margin:0; font-size: 14px; color:#666;">{{ c.title }}</p>
+
+        {% if c.expertise %}
+        <p style="margin-top:8px; font-size: 14px;">
+            <strong>擅長主題：</strong>
+            {{ ", ".join(c.expertise) }}
+        </p>
+        {% endif %}
+
+        <p style="margin-top:6px; font-size: 14px;">
+            <strong>聯絡方式：</strong><br>
+            📞 電話：{{ c.phone }}<br>
+            📧 Email：<a href="mailto:{{ c.email }}">{{ c.email }}</a><br>
+            💬 Line：{{ c.line }}
+        </p>
+
+        {% if c.note %}
+        <p style="margin-top:6px; font-size: 13px; color:#555;">
+            <strong>適合對象小提醒：</strong>{{ c.note }}
+        </p>
+        {% endif %}
+
+        <p style="margin-top:8px; font-size: 13px; color:#777;">
+            建議先想一想：最近最困擾你的一件事情是什麼？想從諮商中得到什麼幫助？
+            這樣在聯絡老師時會更清楚、也比較不會那麼緊張。
+        </p>
+    </div>
+    {% endfor %}
+
+    <hr>
+
+    <p style="font-size: 13px; color:#777;">
+        無論你最後有沒有決定預約諮商，你願意打開這個頁面、想一想「要不要找人聊聊」，本身已經是一個很重要的照顧自己的步驟。
+    </p>
+</div>
+{% endblock %}

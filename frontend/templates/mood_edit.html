@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>編輯心情紀錄</h2>
+
+    <form action="{{ url_for('mood.edit_mood', record_id=record.id) }}" method="post">
+        <label>今日心情：</label>
+        <select name="mood" required>
+            {% for m in moods %}
+                <option value="{{ m }}" {% if m == record.mood %}selected{% endif %}>
+                    {{ m }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>想記錄的內容：</label>
+        <textarea name="note" rows="4">{{ record.note }}</textarea>
+
+        <button type="submit" class="btn" style="margin-top: 10px;">儲存修改</button>
+    </form>
+</div>
+{% endblock %}

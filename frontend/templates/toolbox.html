@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>安定工具箱</h2>
+    <p style="font-size: 14px; color:#555;">
+        這裡是專門替 <strong>你自己</strong> 準備的「緊張時可以用來安定下來」的小方法。<br>
+        寫下來後系統會存在你的瀏覽器裡，只有你自己看得到。
+    </p>
+
+    <div class="toolbox-section">
+        <h3>讓自己放鬆的方法</h3>
+        <textarea id="tool-relax" rows="3" placeholder="例如：泡熱水澡、聽喜歡的音樂、散步、抱抱寵物。"></textarea>
+    </div>
+
+    <div class="toolbox-section">
+        <h3>希望在低潮時聽到的話</h3>
+        <textarea id="tool-comfort" rows="3" placeholder="例如：你已經很努力了；可以慢慢來；你值得被好好對待。"></textarea>
+    </div>
+
+    <div class="toolbox-section">
+        <h3>可以求助的對象 / 管道</h3>
+        <textarea id="tool-support" rows="3" placeholder="例如：某位信任的朋友、家人、老師、學校諮商中心。"></textarea>
+    </div>
+
+    <button type="button" class="btn" onclick="saveToolbox()">儲存我的工具箱</button>
+    <p id="toolbox-msg" style="font-size: 13px; color:#666; margin-top: 6px;"></p>
+</div>
+
+<script>
+function saveToolbox() {
+    const relax = document.getElementById("tool-relax").value;
+    const comfort = document.getElementById("tool-comfort").value;
+    const support = document.getElementById("tool-support").value;
+
+    const data = { relax, comfort, support };
+    localStorage.setItem("toolbox", JSON.stringify(data));
+
+    const msg = document.getElementById("toolbox-msg");
+    msg.textContent = "已為你更新工具箱，下次心情分析時會自動帶出部分內容給你。";
+}
+
+function loadToolbox() {
+    const raw = localStorage.getItem("toolbox");
+    if (!raw) return;
+    try {
+        const data = JSON.parse(raw);
+        if (data.relax)   document.getElementById("tool-relax").value = data.relax;
+        if (data.comfort) document.getElementById("tool-comfort").value = data.comfort;
+        if (data.support) document.getElementById("tool-support").value = data.support;
+    } catch(e) {
+        console.warn("toolbox parse error", e);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadToolbox);
+</script>
+{% endblock %}

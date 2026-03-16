@@ -1,0 +1,2 @@
+cd "C:\Users\user\桌面\THU課程\mental_health_system"
+python run.py

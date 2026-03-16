@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>1 分鐘呼吸練習</h2>
+    <p style="font-size: 14px; color:#555;">
+        找個舒服的姿勢坐好，跟著畫面上的圓圈一起吸氣、停留、吐氣。<br>
+        不用想得太複雜，只要專心在「呼吸進出」就好。
+    </p>
+
+    <div class="breath-wrapper">
+        <div id="breath-circle" class="breath-circle"></div>
+        <div id="breath-text" class="breath-text">準備好了就按下開始</div>
+        <div style="margin-top: 8px; font-size: 14px; color:#555;">
+            剩餘秒數：<span id="breath-countdown">60</span> 秒
+        </div>
+        <button id="breath-start-btn" class="btn" style="margin-top: 12px;">開始練習</button>
+    </div>
+</div>
+
+<script>
+let breathTimer = null;
+let countdownTimer = null;
+
+function startBreathing() {
+    const circle = document.getElementById("breath-circle");
+    const text = document.getElementById("breath-text");
+    const countdownEl = document.getElementById("breath-countdown");
+    const btn = document.getElementById("breath-start-btn");
+
+    let phase = 0;
+    let remaining = 60; // 1 分鐘
+
+    btn.disabled = true;
+    btn.textContent = "練習中...";
+
+    // 倒數計時
+    countdownEl.textContent = remaining;
+    countdownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            countdownEl.textContent = 0;
+            stopBreathing(true);
+        } else {
+            countdownEl.textContent = remaining;
+        }
+    }, 1000);
+
+    // 呼吸節奏：4 秒吸氣 → 2 秒停留 → 4 秒吐氣 → 重複
+    function runPhase() {
+        phase = (phase + 1) % 3;
+
+        if (phase === 0) {
+            // 吸氣
+            text.textContent = "慢慢吸氣…";
+            circle.classList.add("breath-in");
+            circle.classList.remove("breath-out");
+            breathTimer = setTimeout(runPhase, 4000);
+        } else if (phase === 1) {
+            // 停留
+            text.textContent = "停留一下…";
+            breathTimer = setTimeout(runPhase, 2000);
+        } else if (phase === 2) {
+            // 吐氣
+            text.textContent = "慢慢吐氣…";
+            circle.classList.remove("breath-in");
+            circle.classList.add("breath-out");
+            breathTimer = setTimeout(runPhase, 4000);
+        }
+    }
+
+    runPhase();
+}
+
+function stopBreathing(auto = false) {
+    const circle = document.getElementById("breath-circle");
+    const text = document.getElementById("breath-text");
+    const btn = document.getElementById("breath-start-btn");
+
+    if (breathTimer) {
+        clearTimeout(breathTimer);
+        breathTimer = null;
+    }
+    if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+    }
+
+    circle.classList.remove("breath-in", "breath-out");
+
+    if (auto) {
+        text.textContent = "結束了，辛苦你了。觀察一下現在的身體感覺，看看有沒有比剛剛放鬆一點。";
+    } else {
+        text.textContent = "已停止，如需要可以再按一次開始。";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "再做一次";
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("breath-start-btn").addEventListener("click", function () {
+        stopBreathing(false); // 先清掉之前的
+        startBreathing();
+    });
+});
+</script>
+{% endblock %}

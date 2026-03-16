@@ -1,0 +1,12 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# database
+*.db
+
+# instance folder
+instance/
+
+# system files
+.DS_Store

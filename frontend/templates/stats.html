@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>心情統計</h2>
+
+    {% if not has_data %}
+        <p>目前還沒有任何心情紀錄，可以先去「記錄心情」寫一篇喔！</p>
+    {% else %}
+
+        {# 總紀錄數（你原本就有的） #}
+        {% set total_moods = mood_counts.values() | sum %}
+        {% set total_levels = level_counts.values() | sum %}
+
+        <p style="font-size: 14px; color:#555; line-height:1.8;">
+            目前一共記錄了 <strong>{{ total_moods }}</strong> 筆心情。  
+            圖表會幫你看看：最近的強度變化、常出現的情緒，以及「輕 / 中 / 重」大概的分佈。
+        </p>
+
+        {# ===== 進階心情分析（後端有提供才顯示，不會影響既有功能） ===== #}
+        {% if volatility_score is defined or recent_avg_level is defined or streak_current is defined %}
+        <div style="margin-top: 10px; margin-bottom: 20px; font-size:14px; line-height:1.8; background:#f6f7ff; border-radius:12px; padding:12px 14px;">
+            <h3 style="margin:0 0 6px 0;">進階心情分析</h3>
+
+            {% if recent_avg_level is defined and recent_avg_level %}
+            <p>📈 最近 7 筆紀錄的整體感受大約是：<strong>{{ recent_avg_level }}</strong></p>
+            {% endif %}
+
+            {% if volatility_score is defined and volatility_label is defined %}
+            <p>🎯 情緒波動指數：<strong>{{ volatility_score }}</strong>（{{ volatility_label }}）</p>
+            {% endif %}
+
+            {% if streak_current is defined and streak_longest is defined %}
+            <p>🔥 目前連續記錄 <strong>{{ streak_current }}</strong> 天，歷史最長紀錄是 <strong>{{ streak_longest }}</strong> 天。</p>
+            {% endif %}
+
+            {% if weekday_summary is defined and weekday_summary %}
+            <h4 style="margin-top:8px;">星期心情概覽</h4>
+            <p style="font-size:13px; color:#666;">
+                可以看看自己一週裡，哪幾天特別容易覺得開心、疲倦或壓力比較大。
+            </p>
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                <thead>
+                    <tr style="background:#e4e7ff;">
+                        <th style="padding:6px; border:1px solid #ddd;">星期</th>
+                        <th style="padding:6px; border:1px solid #ddd;">平均強度</th>
+                        <th style="padding:6px; border:1px solid #ddd;">最常出現的心情</th>
+                        <th style="padding:6px; border:1px solid #ddd;">紀錄筆數</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for w in weekday_summary %}
+                    <tr>
+                        <td style="padding:6px; border:1px solid #eee; text-align:center;">{{ w.weekday }}</td>
+                        <td style="padding:6px; border:1px solid #eee; text-align:center;">
+                            {{ w.avg_level_label }}（{{ w.avg_score }}）
+                        </td>
+                        <td style="padding:6px; border:1px solid #eee; text-align:center;">
+                            {% if w.top_mood %}{{ w.top_mood }}{% else %}-{% endif %}
+                        </td>
+                        <td style="padding:6px; border:1px solid #eee; text-align:center;">{{ w.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {# ===== 折線圖：心情強度趨勢 ===== #}
+        {% if trend_img %}
+        <h3>心情強度趨勢圖（折線圖）</h3>
+        <img src="data:image/png;base64,{{ trend_img }}" alt="心情強度趨勢圖" style="max-width:100%;">
+
+        <p style="font-size: 13px; color:#666; margin-top:8px;">
+            趨勢線如果常常往上跑，代表最近「中重度」的情緒比較常出現；  
+            如果有慢慢往下，就是你有在調整、或生活壓力有稍微變少。
+        </p>
+        {% endif %}
+
+        {# ===== 各心情出現次數：長條圖 ===== #}
+        {% if mood_bar_img %}
+        <h3 style="margin-top: 24px;">各心情出現次數（長條圖）</h3>
+        <img src="data:image/png;base64,{{ mood_bar_img }}" alt="心情次數長條圖" style="max-width:100%;">
+
+        <p style="font-size: 13px; color:#666; margin-top:8px;">
+            下面是各種心情的出現次數概況：
+        </p>
+        <ul style="font-size:13px; color:#555; padding-left:18px; margin-top:4px;">
+            {% for m, c in mood_counts.items() %}
+                <li>{{ m }}：{{ c }} 次</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {# ===== 強度分布：長條圖 ===== #}
+        {% if level_bar_img %}
+        <h3 style="margin-top: 24px;">心情強度分布（長條圖）</h3>
+        <img src="data:image/png;base64,{{ level_bar_img }}" alt="心情強度長條圖" style="max-width:100%;">
+
+        {% set total_levels = level_counts.values() | sum %}
+        {% if total_levels > 0 %}
+            {% set mid_heavy = level_counts['中度'] + level_counts['重度'] %}
+            {% set mid_heavy_percent = (mid_heavy * 100.0 / total_levels) %}
+            <p style="font-size: 13px; color:#666; margin-top:8px;">
+                在所有紀錄裡，大約有
+                <strong>{{ "%.0f"|format(mid_heavy_percent) }}%</strong>
+                是「中度」或「重度」的情緒。
+                如果這個比例長期偏高，代表你最近真的承受不少壓力，  
+                可以多用一下呼吸練習、安定工具箱，或考慮和真人輔導聊聊。
+            </p>
+        {% endif %}
+        {% endif %}
+
+        {# ===== 心情比例：圓餅圖 ===== #}
+        {% if mood_pie_img %}
+        <h3 style="margin-top: 24px;">心情比例（圓餅圖）</h3>
+        <img src="data:image/png;base64,{{ mood_pie_img }}" alt="心情比例圓餅圖" style="max-width:100%;">
+
+        <p style="font-size: 13px; color:#666; margin-top:8px;">
+            從這張圖，可以看出最近哪幾種心情佔的比例最高。  
+            若負向情緒比例太高，也代表你真的很辛苦，值得多給自己一點照顧。
+        </p>
+        {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

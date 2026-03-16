@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>記錄今天的心情</h2>
+
+    <form action="{{ url_for('mood.add_mood') }}" method="post">
+        <label for="mood-select">今日心情：</label>
+        <select id="mood-select" name="mood" class="mood-select" required>
+            {% for key in moods %}
+                <option value="{{ key }}">{{ key }}</option>
+            {% endfor %}
+        </select>
+
+        <div class="diary-wrapper">
+            <div class="diary-header">
+                <span>今日日記</span>
+                <span>
+                    <!-- 介面上不顯示真實姓名，形成「匿名日記」效果 -->
+                    使用者：已登入
+                </span>
+            </div>
+            <div class="diary-page">
+                <textarea name="note"
+                          class="diary-textarea"
+                          placeholder="想說什麼都可以，今天發生了什麼事？"></textarea>
+            </div>
+        </div>
+
+        <p style="font-size: 13px; color:#777; margin-top:8px;">
+            提醒：日記內容僅在你登入帳號後才能看到，其他人無法瀏覽。
+        </p>
+
+        <button type="submit" class="btn" style="margin-top:14px;">送出心情</button>
+    </form>
+
+    <div class="toolbox-section">
+        <h3>放鬆一下：隨機笑話</h3>
+        <ul id="joke-list" class="joke-list"></ul>
+        <button type="button" id="joke-refresh-btn" class="btn" style="margin-top:8px;">
+            再來一輪
+        </button>
+    </div>
+
+    <div class="toolbox-section">
+        <h3>我的安定工具箱</h3>
+        <div>
+            <input type="text"
+                   id="tool-input"
+                   placeholder="輸入一件讓你覺得安心 / 放鬆的小事，例如：泡一杯熱可可">
+            <button type="button" id="tool-add-btn" class="btn">加入</button>
+        </div>
+        <ul id="tool-list" class="tool-list"></ul>
+        <button type="button" id="tool-random-btn" class="btn" style="margin-top:8px;">
+            隨機抽一個來做
+        </button>
+        <div id="tool-random-result" class="tool-random-result"></div>
+    </div>
+
+    <div class="toolbox-section">
+        <h3>簡單呼吸練習</h3>
+        <div class="breath-wrapper">
+            <div id="breath-circle" class="breath-circle"></div>
+            <div id="breath-text" class="breath-text">
+                跟著圓圈一起慢慢吸氣、吐氣
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

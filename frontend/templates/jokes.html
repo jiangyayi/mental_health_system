@@ -1,0 +1,19 @@
+<!-- mental_health_system/frontend/templates/jokes.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container fade-in">
+    <h2>笑一笑，心情好一點</h2>
+    <p>隨機幫你抽了幾則小笑話，覺得還可以就再按一次「再來一輪」換一批 😆</p>
+
+    <ul class="joke-list">
+        {% for j in jokes %}
+        <li>• {{ j }}</li>
+        {% endfor %}
+    </ul>
+
+    <form method="get" action="{{ url_for('mood.jokes') }}">
+        <button type="submit" class="btn" style="margin-top: 10px;">再來一輪</button>
+    </form>
+</div>
+{% endblock %}
